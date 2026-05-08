@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Maïeutique Quiz Pro – Gynéco-Obstétrique Expert</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e0eafc 0%, #f5f0e7 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+
+        .quiz-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 3rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.5);
+            overflow: hidden;
+        }
+
+        .quiz-header {
+            background: #2c3e4e;
+            padding: 1.2rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            border-bottom: 4px solid #e6b17e;
+        }
+
+        .title-area h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff3e0;
+            letter-spacing: -0.3px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .title-area p {
+            color: #d9e2e8;
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        .identity {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #1f2f3a;
+            padding: 0.5rem 1.2rem 0.5rem 0.8rem;
+            border-radius: 100px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .photo-frame {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #f7d9b5;
+            border: 2px solid #ffd966;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .identity-text {
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .stats-bar {
+            background: #fef7e8;
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            border-bottom: 1px solid #f0dbc0;
+        }
+        .score-box, .question-counter {
+            background: #2c3e4e;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        .score-box span, .question-counter span {
+            color: #ffe1a0;
+            margin-right: 6px;
+        }
+
+        .quiz-main {
+            padding: 2rem 2rem 1.8rem;
+        }
+        .question-text {
+            font-size: 1.7rem;
+            font-weight: 600;
+            color: #1e2f3c;
+            margin-bottom: 1.5rem;
+            line-height: 1.3;
+            border-left: 5px solid #e6b17e;
+            padding-left: 1.2rem;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .option {
+            background: #ffffff;
+            border: 2px solid #e2dcd2;
+            border-radius: 60px;
+            padding: 0.9rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .option:hover:not(.disabled-opt) {
+            background: #fcf3e6;
+            border-color: #e6b17e;
+            transform: scale(1.01);
+        }
+        .prefix {
+            font-weight: 800;
+            background: #eef2f5;
+            width: 30px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            color: #2c3e4e;
+        }
+        .option.correct-highlight {
+            background: #c8e6d9;
+            border-color: #2e7d64;
+            box-shadow: 0 0 0 2px #b9f6ca;
+        }
+        .option.wrong-highlight {
+            background: #ffe0db;
+            border-color: #c23b22;
+            text-decoration: line-through;
+        }
+        .disabled-opt {
+            cursor: default;
+            opacity: 0.9;
+        }
+
+        .feedback-card {
+            background: #f9f3e9;
+            border-radius: 2rem;
+            padding: 1.2rem 1.5rem;
+            margin: 1rem 0 1.5rem;
+            border-left: 8px solid #e6b17e;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.05);
+        }
+        .feedback-title {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #b45f2b;
+            margin-bottom: 0.5rem;
+        }
+        .explanation {
+            color: #2c3e4e;
+            line-height: 1.45;
+            font-size: 0.98rem;
+        }
+        .next-btn {
+            background: #2c7a5e;
+            color: white;
+            border: none;
+            padding: 0.9rem 1.8rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            text-align: center;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .next-btn:hover {
+            background: #1f5e48;
+            transform: translateY(-2px);
+        }
+        .reset-btn {
+            background: #b56532;
+            margin-top: 0.5rem;
+            width: auto;
+            padding: 0.6rem 1.2rem;
+            font-size: 0.9rem;
+            display: inline-block;
+            text-align: center;
+            border-radius: 40px;
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .result-area {
+            text-align: center;
+            padding: 1.8rem;
+            background: #f5e9de;
+            border-radius: 2rem;
+            margin-top: 1rem;
+        }
+        .final-score {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #2c3e4e;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            padding: 1rem;
+            color: #6b5a4b;
+            background: #efebe5;
+            border-top: 1px solid #e2d4c6;
+        }
+        @media (max-width: 650px) {
+            .quiz-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .question-text {
+                font-size: 1.3rem;
+            }
+            .option {
+                padding: 0.7rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container" id="quizApp">
+    <div class="quiz-header">
+        <div class="title-area">
+            <h1>🤰🏻 Maïeutique Quiz Pro</h1>
+            <p>Gynécologie & Obstétrique – pour futures sages-femmes</p>
+        </div>
+        <div class="identity">
+            <div class="photo-frame">
+                <img id="userPhoto" src="https://i.ibb.co/mCwxWCdV/Joan1.jpg" alt="Joan-Luis Njampo">
+            </div>
+            <div class="identity-text">Joan-Luis Njampo</div>
+        </div>
+    </div>
+    <div class="stats-bar">
+        <div class="score-box"><span>🏆 Score</span> <span id="scoreValue">0</span> / <span id="totalPossible">0</span></div>
+        <div class="question-counter"><span>📋 Question</span> <span id="currentQNumber">0</span>/<span id="totalQuestionsNum">0</span></div>
+    </div>
+    <div class="quiz-main" id="quizMain"></div>
+    <footer>Quiz pédagogique avancé – 30 questions avec explications détaillées pour maîtriser la Gynécologie-Obstétrique.</footer>
+</div>
+
+<script>
+    const QUESTIONS = [
+        { text: "Quelle est la définition de l'éclampsie ?", options: ["Hypertension artérielle gravidique sans protéinurie", "Survenue de convulsions chez une femme enceinte ou dans le postpartum, en contexte de prééclampsie", "Œdèmes généralisés et prise de poids excessive au 3e trimestre", "Syndrome HELLP sans hypertension"], correct: 1, explanation: "L'éclampsie est une complication grave de la prééclampsie, définie par l’apparition de crises convulsives tonico-cloniques chez la femme enceinte ou en postpartum, en l’absence d’autre cause neurologique. C'est une urgence vitale." },
+        { text: "Quel est l'âge gestationnel minimal à partir duquel on parle de 'prématurité modérée' selon l'OMS ?", options: ["Moins de 28 SA", "Entre 28 et 31 SA + 6 jours", "Entre 32 et 33 SA + 6 jours", "Entre 34 et 36 SA + 6 jours"], correct: 3, explanation: "L'OMS classe la prématurité : extrême (<28 SA), très grande prématurité (28-31+6), grande prématurité (32-33+6), et prématurité modérée (34-36+6 SA)." },
+        { text: "Quel est le traitement de première ligne de l'hémorragie du post-partum (HPP) par atonie utérine ?", options: ["Ocytocine (10 UI en IV lente ou IM)", "Misoprostol par voie rectale uniquement", "Tamponnement intra-utérin d'emblée", "Hystérectomie d'hémostase"], correct: 0, explanation: "L'ocytocine est le principal utérotonique de première intention pour l’atonie utérine. Le misoprostol est utilisé en seconde intention." },
+        { text: "Sur l’hystérosalpingographie, quelle anomalie tubaire fait suspecter un hydrosalpinx ?", options: ["Absence d'opacification tubaire bilatérale", "Dilatation ampullaire avec aspect sacculé, sans passage de produit dans la cavité péritonéale", "Sténose isthmique associée à une torsion", "Reflux vasculaire"], correct: 1, explanation: "L'hydrosalpinx se caractérise par une trompe dilatée, borgne, avec stagnation de produit de contraste, sans diffusion péritonéale." },
+        { text: "Concernant le dépistage de la trisomie 21 au 1er trimestre, quel marqueur sérique est significativement diminué ?", options: ["PAPP-A et β-hCG libre augmentés", "PAPP-A diminué, β-hCG libre augmenté ou diminué selon les cas", "AFP augmentée et uE3 diminuée", "Inhibine A augmentée"], correct: 1, explanation: "Au 1er trimestre, dans la trisomie 21, la PAPP-A est basse (inférieure à 0,5 MoM) tandis que la β-hCG libre est souvent élevée." },
+        { text: "Quel est le mode d’accouchement recommandé en cas de placenta praevia recouvrant totalement l’orifice interne à 36 SA ?", options: ["Voie basse si multipare", "Déclenchement avec maturation cervicale", "Césarienne programmée avant travail", "Extraction instrumentale"], correct: 2, explanation: "Placenta praevia recouvrant total = contre-indication formelle à la voie basse en raison du risque d’hémorragie cataclysmique. Césarienne programmée obligatoire." },
+        { text: "L’endométriose profonde infiltrante est caractérisée par :", options: ["Lésions péritonéales superficielles", "Infiltration > 5 mm au niveau des ligaments utérosacrés, vagin, vessie ou intestin", "Kystes ovariens bilatéraux", "Adénomyose globale"], correct: 1, explanation: "L’endométriose profonde pénètre les tissus au-delà du péritoine sur plus de 5 mm, responsable de douleurs sévères." },
+        { text: "Le signe de Barlow chez le nouveau-né correspond à :", options: ["Luxibilité des épaules", "Luxation congénitale de hanche instable", "Réflexe de Moro asymétrique", "Succion faible"], correct: 1, explanation: "Le signe de Barlow (ressaut postérieur) met en évidence une hanche luxable ou instable, dépistage de la dysplasie développementale de la hanche." },
+        { text: "Le test de Bishop sert à :", options: ["Évaluer la souffrance fœtale aiguë", "Prédire la réponse de l’utérus à un déclenchement", "Diagnostiquer une rupture des membranes", "Calculer le score d'Apgar"], correct: 1, explanation: "Le score de Bishop permet d'anticiper la réussite d'un déclenchement. Un score ≤ 6 nécessite une maturation cervicale." },
+        { text: "Traitement hormonal des ménorragies fonctionnelles chez la femme jeune :", options: ["Progestatifs ou contraception œstroprogestative", "Tamoxifène", "Lévothyroxine", "Raloxifène"], correct: 0, explanation: "Les ménorragies dysfonctionnelles sont traitées par progestatifs cycliques ou pilule contraceptive qui régule l’endomètre." },
+        { text: "Signe échographique du syndrome transfuseur-transfusé (STT) :", options: ["Discordance biométrique >20%", "Anse vasculaire en T et discordance de liquide amniotique", "Fœtus acardiaque", "Masse placentaire unique"], correct: 1, explanation: "Le STT associe polyhydramnios chez le receveur et oligoamnios chez le donneur, avec vessie non visible chez le donneur." },
+        { text: "Prévention de l'allo-immunisation RhD chez une femme Rh négatif :", options: ["Ig anti-D à 28 SA et post-partum", "Corticothérapie anténatale", "Éviter les produits sanguins", "Surveillance des anticorps"], correct: 0, explanation: "L’injection d’Ig anti-D évite l’immunisation maternelle et protège les grossesses ultérieures." },
+        { text: "Quel est le germe le plus fréquent des infections urinaires chez la femme enceinte ?", options: ["Klebsiella pneumoniae", "Escherichia coli", "Streptococcus agalactiae", "Proteus mirabilis"], correct: 1, explanation: "E. coli est responsable de plus de 70 % des infections urinaires gravidiques, justifiant une antibiothérapie adaptée pour éviter la pyélonéphrite." },
+        { text: "Quel est l'élément clé du diagnostic de la prééclampsie sévère ?", options: ["Œdèmes des membres inférieurs", "Protéinurie > 5 g/24h ou signes de souffrance maternelle", "Prise de poids excessive", "Céphalées légères"], correct: 1, explanation: "La prééclampsie sévère associe une HTA sévère (≥160/110) et une protéinurie massive ou des signes de souffrance rénale/hépatique." },
+        { text: "Quelle est la fréquence cardiaque fœtale normale à terme ?", options: ["80-100 bpm", "110-160 bpm", "170-190 bpm", "60-80 bpm"], correct: 1, explanation: "La fréquence cardiaque fœtale normale se situe entre 110 et 160 battements par minute. En dessous de 110 on parle de bradycardie." },
+        { text: "Le vaccin systématiquement recommandé pendant la grossesse (hors grippe saisonnière) :", options: ["ROR", "DT-Polio", "Coqueluche (dTca)", "Hépatite B"], correct: 2, explanation: "La vaccination contre la coqueluche (dTca) est recommandée entre 20 et 36 SA pour protéger le nouveau-né par transfert placentaire d'anticorps." },
+        { text: "L'annexite aiguë (salpingite) est le plus souvent due à :", options: ["Chlamydia trachomatis et Neisseria gonorrhoeae", "Candida albicans", "Streptococcus B", "Mycoplasma hominis"], correct: 0, explanation: "Les infections sexuellement transmissibles (Chlamydia et gonocoque) sont les principales causes de salpingite, pouvant mener à une infertilité tubaire." },
+        { text: "Sur un rythme cardiaque fœtal, un ralentissement tardif (late deceleration) évoque :", options: ["Compression ombilicale", "Insuffisance utéro-placentaire", "Stimulation vagale", "Céphalhématome"], correct: 1, explanation: "Les ralentissements tardifs sont liés à une hypoxie fœtale par insuffisance placentaire et peuvent précéder l'acidose." },
+        { text: "Quelle est la dose recommandée d'acide folique en préconception pour réduire les risques de spina bifida ?", options: ["0,1 mg/j", "0,4 mg/j", "2 mg/j", "5 mg/j"], correct: 1, explanation: "Une supplémentation de 0,4 mg/j (400 μg) est recommandée un mois avant la conception et durant le premier trimestre. 5 mg/j en cas d'antécédent." },
+        { text: "L'incontinence urinaire d'effort typique est favorisée par :", options: ["Hyperactivité détrusorienne", "Insuffisance sphinctérienne et hypermobilité urétrale", "Infection urinaire", "Diabète insipide"], correct: 1, explanation: "L'incontinence d'effort survient lors des augmentations de pression abdominale (toux, sport) par défaut de soutien de l'urètre et du col vésical." },
+        { text: "Quel est le principal facteur de risque de cancer de l'endomètre ?", options: ["Hyperœstrogénie chronique (obésité, nulliparité, HRT sans progestatif)", "Infection HPV", "Tabagisme", "Ménopause tardive"], correct: 0, explanation: "L'hyperœstrogénie relative non antagonisée par la progestérone entraîne une prolifération endométriale maligne potentielle." },
+        { text: "A partir de quel âge gestationnel la corticothérapie anténatale est bénéfique pour la maturation pulmonaire ?", options: ["Avant 22 SA", "Entre 24 et 34 SA", "Entre 37 et 40 SA", "Après 41 SA"], correct: 1, explanation: "La corticothérapie anténatale entre 24 et 34 SA réduit la morbidité respiratoire néonatale en cas de menace d'accouchement prématuré." },
+        { text: "Quel est le dépistage du streptocoque B (GBS) recommandé ?", options: ["Prélèvement vaginal et rectal entre 35-38 SA", "Sérologie maternelle au 1er trimestre", "ECBU systématique", "Prélèvement urétral"], correct: 0, explanation: "Le dépistage systématique par prélèvement vaginal et rectal entre 35 et 37 SA permet l'antibiothérapie per-partum pour prévenir l'infection néonatale." },
+        { text: "Le syndrome des ovaires polykystiques (SOPK) est défini par :", options: ["Au moins 2 critères : oligo-anovulation, hyperandrogénie, ovaires polykystiques à l'échographie", "Aménorrhée primaire", "Obésité massive seule", "Prolactine élevée"], correct: 0, explanation: "Les critères de Rotterdam (deux parmi trois) définissent le SOPK, avec troubles métaboliques fréquents." },
+        { text: "Quel est l'anesthésique local de choix pour une rachianesthésie lors de césarienne programmée ?", options: ["Lidocaïne", "Bupivacaïne hyperbare", "Ropivacaïne simple", "Mépivacaïne"], correct: 1, explanation: "La bupivacaïne hyperbare (ou lévobupivacaïne) est la plus utilisée pour la rachianesthésie en césarienne, offrant un bloc de bonne qualité." },
+        { text: "L'hydramnios (excès de liquide amniotique) est associé à :", options: ["Diabète gestationnel non contrôlé, anomalies fœtales (atrésie œsophagienne)", "Retard de croissance", "Oligoamnios sévère", "Clarté nucale augmentée"], correct: 0, explanation: "Hydramnios : LPA > 24 cm ou IL > 25. Causes fréquentes : diabète, anomalies digestives fœtales, infections." },
+        { text: "Le signe de Chadwick en gynécologie correspond à :", options: ["Coloration violacée du col et du vagin lors de grossesse", "Douleur à la palpation des annexes", "Utérus rétroversé fixé", "Spasme cervical"], correct: 0, explanation: "Le signe de Chadwick est un signe probable de grossesse (hypervascularisation pelvienne donnant une teinte violacée au col et à la muqueuse vaginale)." },
+        { text: "Quel examen est gold standard pour le diagnostic de l'endométriose profonde ?", options: ["Échographie endovaginale", "IRM pelvienne", "Hystéroscopie", "Cœlioscopie avec biopsie"], correct: 3, explanation: "La cœlioscopie avec analyse histologique reste le gold standard, mais l'IRM a une excellente sensibilité pour les lésions profondes." },
+        { text: "Dans le postpartum immédiat, la rétention vésicale peut provoquer :", options: ["Atonie utérine et hémorragie", "Fièvre puerpérale", "Incontinence urinaire", "Thrombophlébite"], correct: 0, explanation: "La vessie distendue refoule l'utérus et empêche sa contraction, majorant le risque d'hémorragie du postpartum." },
+        { text: "La dose usuelle de sulfate de magnésium dans la prévention de l'éclampsie est :", options: ["1 g IV bolus", "4-6 g IV puis 1-2 g/h", "10 g IM", "20 g toutes les 6h"], correct: 1, explanation: "Le sulfate de magnésium (dose de charge 4-6 g puis entretien 1-2 g/h) est le traitement de choix pour la prophylaxie des convulsions éclamptiques." }
+    ];
+
+    let currentIndex = 0;
+    let userAnswers = new Array(QUESTIONS.length).fill(null);
+    let answerStatus = new Array(QUESTIONS.length).fill(false);
+    let score = 0;
+    let quizFinished = false;
+
+    const totalQuestions = QUESTIONS.length;
+    const totalPoints = totalQuestions;
+
+    const quizMainDiv = document.getElementById("quizMain");
+    const scoreSpan = document.getElementById("scoreValue");
+    const totalPossibleSpan = document.getElementById("totalPossible");
+    const currentQNumberSpan = document.getElementById("currentQNumber");
+    const totalQuestionsNumSpan = document.getElementById("totalQuestionsNum");
+
+    function updateScoreAndCounter() {
+        scoreSpan.innerText = score;
+        totalPossibleSpan.innerText = totalPoints;
+        currentQNumberSpan.innerText = currentIndex + 1;
+        totalQuestionsNumSpan.innerText = totalQuestions;
+    }
+
+    function recomputeScore() {
+        let newScore = 0;
+        for (let i = 0; i < QUESTIONS.length; i++) {
+            if (userAnswers[i] !== null && userAnswers[i] === QUESTIONS[i].correct) newScore++;
+        }
+        score = newScore;
+        scoreSpan.innerText = score;
+    }
+
+    function selectAnswer(selectedOptIdx) {
+        if (quizFinished || answerStatus[currentIndex]) return;
+        userAnswers[currentIndex] = selectedOptIdx;
+        answerStatus[currentIndex] = true;
+        if (selectedOptIdx === QUESTIONS[currentIndex].correct) score++;
+        recomputeScore();
+        renderCurrentQuestion();
+    }
+
+    function nextQuestion() {
+        if (quizFinished) return;
+        if (!answerStatus[currentIndex]) {
+            const feedback = document.querySelector(".feedback-card");
+            if (feedback) {
+                const warning = document.createElement('div');
+                warning.className = "feedback-card";
+                warning.innerHTML = `<div class="feedback-title">⚠️ Attention</div><div class="explanation">Veuillez sélectionner une réponse avant de passer à la question suivante.</div>`;
+                feedback.replaceWith(warning);
+            }
+            return;
+        }
+        if (currentIndex + 1 < totalQuestions) {
+            currentIndex++;
+            renderCurrentQuestion();
+        } else {
+            finishQuiz();
+        }
+        updateScoreAndCounter();
+    }
+
+    function finishQuiz() {
+        quizFinished = true;
+        const finalPercent = Math.round((score / totalPoints) * 100);
+        let appreciation = "";
+        if (finalPercent >= 90) appreciation = "🏅 Excellence ! Vous maîtrisez parfaitement la Gynéco-Obstétrique !";
+        else if (finalPercent >= 75) appreciation = "🌟 Très bon niveau ! Continuez à approfondir certains détails.";
+        else if (finalPercent >= 60) appreciation = "📚 Bonne base, renforcez la physiopathologie et les recommandations.";
+        else appreciation = "📖 Courage ! Revoyez les chapitres clés, vous progresserez rapidement.";
+
+        quizMainDiv.innerHTML = `
+            <div class="result-area">
+                <div class="final-score">🎯 Score final : ${score} / ${totalPoints} (${finalPercent}%)</div>
+                <p style="margin:1rem 0; font-weight:500;">${appreciation}</p>
+                <button id="resetQuizBtn" class="reset-btn" style="background:#2c3e4e;">🔄 Refaire le quiz</button>
+            </div>
+            <div class="feedback-card" style="margin-top:1.5rem;">
+                <div class="feedback-title">📘 Synthèse pédagogique (30 questions)</div>
+                <div class="explanation">Ce quiz avancé couvre urgences obstétricales, prématurité, toxémies, pathologies infectieuses, dépistages, endométriose, grossesses pathologiques et néonatalogie. Idéal pour réviser le DFASM ou le diplôme de sage-femme.</div>
+            </div>
+        `;
+        const resetBtn = document.getElementById("resetQuizBtn");
+        if (resetBtn) resetBtn.addEventListener("click", resetQuiz);
+        updateScoreAndCounter();
+    }
+
+    function resetQuiz() {
+        currentIndex = 0;
+        userAnswers.fill(null);
+        answerStatus.fill(false);
+        score = 0;
+        quizFinished = false;
+        recomputeScore();
+        renderCurrentQuestion();
+        updateScoreAndCounter();
+    }
+
+    function renderCurrentQuestion() {
+        if (quizFinished) return;
+        const q = QUESTIONS[currentIndex];
+        const hasAnswered = answerStatus[currentIndex];
+        const selected = userAnswers[currentIndex];
+        const letters = ["A", "B", "C", "D"];
+
+        let optionsHtml = "";
+        q.options.forEach((opt, idx) => {
+            let cls = "";
+            if (hasAnswered) {
+                if (idx === q.correct) cls = "correct-highlight";
+                if (idx === selected && idx !== q.correct) cls = "wrong-highlight";
+            }
+            optionsHtml += `<div class="option ${cls} ${hasAnswered ? 'disabled-opt' : ''}" data-opt-index="${idx}">
+                <span class="prefix">${letters[idx]}</span><span>${opt}</span></div>`;
+        });
+
+        let feedbackHtml = hasAnswered ? `
+            <div class="feedback-card">
+                <div class="feedback-title">${selected === q.correct ? "✅ Bonne réponse" : "❌ Réponse incorrecte"}</div>
+                <div class="explanation"><strong>Réponse juste :</strong> ${q.options[q.correct]}<br><br><strong>📖 Explication :</strong> ${q.explanation}</div>
+            </div>` : `
+            <div class="feedback-card" style="background:#f3efe8;">
+                <div class="feedback-title">💡 Pédagogie active</div>
+                <div class="explanation">Choisissez une réponse pour valider et recevoir une explication détaillée.</div>
+            </div>`;
+
+        quizMainDiv.innerHTML = `
+            <div class="question-text">${currentIndex+1}. ${q.text}</div>
+            <div class="options-list">${optionsHtml}</div>
+            ${feedbackHtml}
+            <button id="nextQuestionBtn" class="next-btn">${currentIndex+1 === totalQuestions ? "🏁 Terminer le quiz" : "➡️ Suivant"}</button>
+        `;
+
+        if (!hasAnswered) {
+            document.querySelectorAll(".option").forEach(div => {
+                const idx = parseInt(div.dataset.optIndex);
+                div.addEventListener("click", () => selectAnswer(idx));
+            });
+        }
+        const nextBtn = document.getElementById("nextQuestionBtn");
+        if (nextBtn) nextBtn.addEventListener("click", nextQuestion);
+        updateScoreAndCounter();
+    }
+
+    function init() {
+        totalPossibleSpan.innerText = totalPoints;
+        totalQuestionsNumSpan.innerText = totalQuestions;
+        resetQuiz();
+    }
+    init();
+</script>
+</body>
+</html>
